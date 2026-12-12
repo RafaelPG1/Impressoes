@@ -1,0 +1,19 @@
+{
+  "name": "impressoes-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App Android (Capacitor) do site Impressões.",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.0",
+    "@capacitor/core": "8.6.0",
+    "@capacitor/filesystem": "8.1.6",
+    "@capacitor/share": "8.0.3",
+    "registros-instalar": "file:./plugins/registros-instalar"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.0"
+  }
+}

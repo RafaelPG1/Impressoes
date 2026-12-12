@@ -1,0 +1,8 @@
+{
+  "appId": "com.impressoes.app",
+  "appName": "Impressões",
+  "webDir": "www",
+  "backgroundColor": "#070b12",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false }
+}

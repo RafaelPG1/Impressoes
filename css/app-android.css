@@ -1,0 +1,38 @@
+/* Só para o app Android: aviso de atualização e margem da barra de status. No navegador não muda nada. */
+
+.aviso-app {
+    position: fixed;
+    left: var(--s-4);
+    right: var(--s-4);
+    bottom: calc(var(--s-4) + env(safe-area-inset-bottom, 0px));
+    z-index: 3500;
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    padding: var(--s-3) var(--s-4);
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--cyan);
+    border-radius: var(--r-md);
+    box-shadow: 0 10px 30px -8px rgb(0 0 0 / 0.7);
+    font-size: var(--fs-sm);
+}
+.aviso-app[hidden], .aviso-app [hidden] { display: none !important; }
+.aviso-app > span:first-child { flex: 1; min-width: 0; }
+@media (min-width: 640px) { .aviso-app { left: auto; width: 24rem; } }
+
+/* Anel de progresso do download. --p vai de 0 a 100. */
+.anel { position: relative; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; flex: none; }
+.anel svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.anel circle { fill: none; stroke-width: 4; }
+.anel-fundo { stroke: var(--ink-3); }
+.anel-valor { stroke: var(--cyan-text); stroke-linecap: round; stroke-dasharray: var(--p, 0) 100; transition: stroke-dasharray 0.4s ease-out; }
+.anel b { position: relative; font-size: 0.7rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.anel.indeterminado svg { animation: anel-gira 1.1s linear infinite; }
+@keyframes anel-gira { to { transform: rotate(270deg); } }
+@media (prefers-reduced-motion: reduce) { .anel-valor { transition: none; } .anel.indeterminado svg { animation: none; } }
+
+/* Tela cheia no Android: o conteúdo não pode ficar embaixo da barra de status. */
+@media (max-width: 900px) {
+    .topbar { padding-top: calc(var(--s-4) + env(safe-area-inset-top, 0px)); }
+}

@@ -5,6 +5,7 @@
 import { pixStore } from '../services/firestore.js';
 import { openDialog, confirmDialog } from '../ui/dialog.js';
 import { notify } from '../ui/feedback.js';
+import { noApp, entregarArquivo } from '../utils/arquivo.js';
 
 const $ = (id) => document.getElementById(id);
 const MAX_BYTES = 500 * 1024;
@@ -95,12 +96,19 @@ async function remove() {
     }
 }
 
-function download() {
+async function download() {
     if (!currentSrc) return;
+    const ext = (/^data:image\/(\w+)/.exec(currentSrc) || [])[1] || 'png';
+    const nome = `qrcode-pix.${ext === 'jpeg' ? 'jpg' : ext}`;
+    if (noApp()) {
+        // No app: folha de compartilhar do Android (salvar, enviar pelo WhatsApp...).
+        try { await entregarArquivo(await (await fetch(currentSrc)).blob(), nome); }
+        catch (err) { console.error('[PIX] compartilhar:', err); notify.error('Não foi possível compartilhar: ' + (err?.message || err)); }
+        return;
+    }
     const a = document.createElement('a');
     a.href = currentSrc;
-    const ext = (/^data:image\/(\w+)/.exec(currentSrc) || [])[1] || 'png';
-    a.download = `qrcode-pix.${ext === 'jpeg' ? 'jpg' : ext}`;
+    a.download = nome;
     a.click();
 }
 

@@ -6,12 +6,14 @@ import { state, on } from '../state.js';
 import { PDFGenerator, PDFUtils } from '../services/pdf-reports.js';
 import { icon } from '../ui/icons.js';
 import { notify } from '../ui/feedback.js';
+import { noApp, entregarArquivo } from '../utils/arquivo.js';
 import { money, esc, fmtDate, localDateKey, statusOf, STATUS_LABEL, buildSummary, byName, totals } from '../utils/format.js';
 
 const $ = (id) => document.getElementById(id);
 
 let sel = { impressaoId: '', cliente: '', inicio: '', fim: '' };
 let lastUrl = null;
+let lastBlob = null;
 
 const tipo = () => document.querySelector('input[name="pdfTipo"]:checked').value;
 
@@ -142,6 +144,7 @@ async function generate() {
 
         if (lastUrl) URL.revokeObjectURL(lastUrl);
         lastUrl = URL.createObjectURL(result.blob);
+        lastBlob = result.blob;
         $('pdfActionFilename').textContent = result.filename;
         $('pdfActionDownload').dataset.filename = result.filename;
         showBuilder(false);
@@ -171,6 +174,19 @@ export function initPdf() {
 
     $('pdfGenerateBtn').addEventListener('click', generate);
     $('pdfBackBtn').addEventListener('click', () => showBuilder(true));
+    if (noApp()) {
+        // No app o WebView não abre nem baixa PDF: o arquivo vai para a folha de compartilhar do Android
+        // (abrir no leitor de PDF, salvar no Drive, enviar pelo WhatsApp, imprimir...).
+        $('pdfActionDownload').style.display = 'none';
+        $('pdfActionView').lastChild.textContent = 'Abrir ou compartilhar';
+        $('pdfActionView').addEventListener('click', () => {
+            entregarArquivo(lastBlob, $('pdfActionDownload').dataset.filename || 'relatorio.pdf').catch((err) => {
+                console.error('[PDF] compartilhar:', err);
+                notify.error('Não foi possível abrir o PDF: ' + (err?.message || err));
+            });
+        });
+        return;
+    }
     $('pdfActionView').addEventListener('click', () => window.open(lastUrl, '_blank', 'noopener'));
     $('pdfActionDownload').addEventListener('click', (e) => {
         const a = document.createElement('a');
